@@ -2,6 +2,34 @@ import { defineType, defineField, defineArrayMember } from 'sanity';
 import {blockTypes,blockNames,contentLink,richBody} from './blocks.ts';
 import {theme,modulePreferences} from './restaurant.ts';
 import {editorialHeading,pageComposition,siteEditorial} from './editorial.ts';
+import { allergens } from './allergens.ts';
+import { legalPublicationReady, legalSchema } from './legal.ts';
+
+const legal = defineType({
+ name:'legal', title:'Legal y privacidad', type:'document',
+ validation:Rule=>Rule.custom(document=>{
+  const result=legalSchema.safeParse(document);
+  if (!result.success) return 'Revisa los datos de contacto y de los servicios.';
+  if (!legalPublicationReady(result.data)) return 'Completa y revisa los datos y textos antes de publicar.';
+  return true;
+ }),
+ fields:[
+  ...[['ownerName','Nombre o razón social'],['taxId','NIF/CIF'],['fiscalAddress','Domicilio fiscal'],['registration','Datos registrales'],['controller','Responsable del tratamiento']].map(([name,title])=>defineField({name,title,type:'string'})),
+  defineField({name:'email',title:'Correo de contacto legal',type:'string',validation:Rule=>Rule.email()}),
+  ...[['notice','Aviso legal'],['privacy','Privacidad'],['cookies','Cookies']].map(([name,title])=>defineField({name,title,type:'text',validation:Rule=>Rule.max(12000)})),
+  defineField({name:'services',title:'Servicios de terceros',type:'array',validation:Rule=>Rule.max(40),of:[defineArrayMember({
+   name:'legalService',type:'object',fields:[
+    defineField({name:'provider',title:'Proveedor',type:'string',validation:Rule=>Rule.required().max(200)}),
+    defineField({name:'purpose',title:'Finalidad',type:'string',validation:Rule=>Rule.required().max(500)}),
+    defineField({name:'storage',title:'Almacenamiento',type:'string'}),
+    defineField({name:'duration',title:'Duración',type:'string'}),
+    defineField({name:'privacyUrl',title:'Política del proveedor',type:'url',validation:Rule=>Rule.uri({scheme:['https']})})
+   ]
+  })]}),
+  defineField({name:'reviewed',title:'Textos revisados para publicación',type:'boolean',initialValue:false}),
+ ],
+ preview:{prepare:()=>({title:'Legal y privacidad'})}
+});
 const requiredText = (name: string, title: string) => defineField({ name, title, type:'string', validation: Rule => Rule.required() });
 const requiredBody = (name: string, title: string) => defineField({ name, title, type:'text', rows:4, validation: Rule => Rule.required() });
 const image = defineType({ name:'editorialImage', title:'Imagen editorial', type:'image', options:{ hotspot:true }, fields:[requiredText('alt','Texto alternativo (describe la imagen)')] });
@@ -35,9 +63,11 @@ const dish = defineType({name:'dish',title:'Plato',type:'document',initialValue:
  defineField({name:'visible',title:'Visible en carta',type:'boolean',description:'Desactivado: no aparece. Visible y no disponible: se muestra como agotado.'}),defineField({name:'tags',title:'Etiquetas opcionales',type:'array',of:[{type:'string'}],validation:Rule=>Rule.unique()}),
  requiredText('name','Nombre'),requiredBody('description','Descripción'),defineField({name:'price',title:'Precio (EUR, IVA incluido)',type:'number',validation:Rule=>Rule.required().min(0).precision(2)}),
  defineField({name:'category',title:'Categoría',type:'reference',to:[{type:'category'}],validation:Rule=>Rule.required()}),
- defineField({name:'image',title:'Fotografía',type:'editorialImage'}),defineField({name:'allergens',title:'Alérgenos',type:'array',of:[{type:'string'}],validation:Rule=>Rule.required().unique().custom(value=>!value || value.every(v=>typeof v === 'string' && v.trim().length>0 && v.length<=80) || 'Cada alérgeno debe tener entre 1 y 80 caracteres')}),
+ defineField({name:'image',title:'Fotografía',type:'editorialImage'}),
+ defineField({name:'allergenCodes',title:'Grupos de alérgenos',type:'array',of:[{type:'string'}],options:{list:Object.entries(allergens).map(([value,title])=>({value,title}))},validation:Rule=>Rule.unique().max(14)}),
+ defineField({name:'allergens',title:'Alérgenos heredados',type:'array',of:[{type:'string'}],validation:Rule=>Rule.required().unique().custom(value=>!value || value.every(v=>typeof v === 'string' && v.trim().length>0 && v.length<=80) || 'Cada alérgeno debe tener entre 1 y 80 caracteres')}),
  defineField({name:'available',title:'Disponible',description:'Si está visible y desmarcas esta opción, se mostrará como temporalmente no disponible.',type:'boolean',validation:Rule=>Rule.required()}),defineField({name:'featured',title:'Destacado en inicio',type:'boolean',validation:Rule=>Rule.required()}),defineField({name:'order',title:'Orden',type:'number',validation:Rule=>Rule.required().integer().min(0)}),
 ],preview:{select:{title:'name',media:'image',visible:'visible',available:'available'},prepare:({title,media,visible,available})=>({title,media,subtitle:visible===false?'Oculto':available===false?'Visible · Agotado':'Visible · Disponible'})}});
 const story = defineType({name:'story',title:'Historia',type:'document',fields:[requiredBody('title','Título'),requiredBody('body','Historia'),requiredBody('philosophy','Filosofía'),requiredText('chefName','Chef'),requiredBody('chefBio','Biografía'),defineField({name:'image',title:'Imagen del equipo o de cocina',type:'editorialImage'})]});
 const gallery = defineType({name:'gallery',title:'Galería',type:'document',fields:[defineField({name:'images',title:'Fotografías',type:'array',of:[defineArrayMember({type:'editorialImage'})],validation:Rule=>Rule.required()})]});
-export const schemaTypes = [image,seo,contentLink,richBody,...blockTypes,editorialHeading,pageComposition,siteEditorial,theme,modulePreferences,settings,page,category,dish,story,gallery];
+export const schemaTypes = [image,seo,contentLink,richBody,...blockTypes,editorialHeading,pageComposition,siteEditorial,theme,modulePreferences,settings,page,category,dish,story,gallery,legal];

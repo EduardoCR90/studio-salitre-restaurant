@@ -7,6 +7,7 @@ if (!projectId || !dataset) throw new Error('Configura SANITY_STUDIO_PROJECT_ID 
 const singletons = [
  { type:'settings', id:'restaurant-settings', title:'Configuración y contacto' },
  { type:'story', id:'restaurant-story', title:'Historia y chef' },
+ { type:'legal', id:'restaurant-legal', title:'Legal y privacidad' },
  { type:'gallery', id:'restaurant-gallery', title:'Galería editorial' },
 ];
 export default defineConfig({
@@ -17,6 +18,7 @@ export default defineConfig({
   S.listItem().title('Carta y categorías').child(S.list().title('Carta y categorías').items(['category','dish'].map(type=>S.documentTypeListItem(type)))),
   S.listItem().title('Galerías e imágenes').child(S.document().schemaType('gallery').documentId('restaurant-gallery')),
   S.listItem().title('Promociones y avisos').child(S.documentList().title('Páginas con avisos').filter('_type == "page" && count(blocks[_type == "notice"]) > 0')),
+  S.listItem().title('Legal y privacidad').child(S.document().schemaType('legal').documentId('restaurant-legal')),
   S.listItem().title('Configuración').child(S.document().schemaType('settings').documentId('restaurant-settings')),
  ]) })],
  schema:{ types:schemaTypes, templates: templates => templates.filter(template => !singletons.some(s => s.type === template.schemaType)) },
