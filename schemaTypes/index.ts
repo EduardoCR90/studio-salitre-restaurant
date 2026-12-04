@@ -70,4 +70,16 @@ const dish = defineType({name:'dish',title:'Plato',type:'document',initialValue:
 ],preview:{select:{title:'name',media:'image',visible:'visible',available:'available'},prepare:({title,media,visible,available})=>({title,media,subtitle:visible===false?'Oculto':available===false?'Visible · Agotado':'Visible · Disponible'})}});
 const story = defineType({name:'story',title:'Historia',type:'document',fields:[requiredBody('title','Título'),requiredBody('body','Historia'),requiredBody('philosophy','Filosofía'),requiredText('chefName','Chef'),requiredBody('chefBio','Biografía'),defineField({name:'image',title:'Imagen del equipo o de cocina',type:'editorialImage'})]});
 const gallery = defineType({name:'gallery',title:'Galería',type:'document',fields:[defineField({name:'images',title:'Fotografías',type:'array',of:[defineArrayMember({type:'editorialImage'})],validation:Rule=>Rule.required()})]});
-export const schemaTypes = [image,seo,contentLink,richBody,...blockTypes,editorialHeading,pageComposition,siteEditorial,theme,modulePreferences,settings,page,category,dish,story,gallery,legal];
+const post = defineType({name:'post',title:'Entrada del blog',type:'document',fields:[
+ requiredText('title','Título'),defineField({name:'slug',title:'Ruta',type:'slug',options:{source:'title'},validation:Rule=>Rule.required().custom(value=>value?.current && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value.current) || 'Usa minúsculas, números y guiones')}),
+ defineField({name:'image',title:'Imagen principal',type:'editorialImage',validation:Rule=>Rule.required()}),
+ defineField({name:'excerpt',title:'Extracto',type:'text',validation:Rule=>Rule.required().max(350)}),
+ defineField({name:'publishedAt',title:'Fecha de publicación',type:'date',validation:Rule=>Rule.required()}),
+ defineField({name:'body',title:'Contenido',type:'richBody',validation:Rule=>Rule.required().min(1)}),
+ defineField({name:'seo',title:'SEO',type:'seo',validation:Rule=>Rule.required()}),
+ defineField({name:'visible',title:'Visible',type:'boolean',initialValue:true}),defineField({name:'noindex',title:'Excluir de buscadores',type:'boolean'})
+]});
+const blogConfiguration = defineType({name:'blogConfiguration',title:'Configuración del blog',type:'document',readOnly:true,fields:[
+ defineField({name:'enabled',title:'Activo',type:'boolean',readOnly:true})
+]});
+export const schemaTypes = [image,seo,contentLink,richBody,...blockTypes,editorialHeading,pageComposition,siteEditorial,theme,modulePreferences,settings,page,category,dish,story,gallery,legal,post,blogConfiguration];
