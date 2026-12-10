@@ -21,6 +21,6 @@ export default defineConfig({
   S.listItem().title('Legal y privacidad').child(S.document().schemaType('legal').documentId('restaurant-legal')),
   S.listItem().title('Configuración').child(S.document().schemaType('settings').documentId('restaurant-settings')),
  ]) })],
- schema:{ types:schemaTypes, templates: templates => templates.filter(template => template.schemaType !== 'blogConfiguration' && !singletons.some(s => s.type === template.schemaType)) },
+ schema:{ types:schemaTypes, templates: templates => templates.filter(template => !['blogConfiguration','restaurantLocalization'].includes(template.schemaType) && !singletons.some(s => s.type === template.schemaType)) },
  document:{ actions: (actions, context) => singletons.some(s => s.type === context.schemaType) ? actions.filter(action => !['duplicate','delete','unpublish'].includes(action.action || '')) : actions },
 });
