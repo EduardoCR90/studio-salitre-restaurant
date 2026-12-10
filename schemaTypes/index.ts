@@ -3,6 +3,7 @@ import {blockTypes,blockNames,contentLink,richBody} from './blocks.ts';
 import {theme,modulePreferences} from './restaurant.ts';
 import {editorialHeading,pageComposition,siteEditorial} from './editorial.ts';
 import { allergens } from './allergens.ts';
+import { editorialTranslation, editorialTranslationField, restaurantLocalization, translationArray } from './localization.ts';
 import { legalPublicationReady, legalSchema } from './legal.ts';
 
 const legal = defineType({
@@ -35,6 +36,7 @@ const requiredBody = (name: string, title: string) => defineField({ name, title,
 const image = defineType({ name:'editorialImage', title:'Imagen editorial', type:'image', options:{ hotspot:true }, fields:[requiredText('alt','Texto alternativo (describe la imagen)')] });
 const seo = defineType({ name:'seo', title:'SEO', type:'object', fields:[requiredText('title','Título'), defineField({ name:'description', title:'Descripción', type:'text', validation: Rule => Rule.required().max(180) }), defineField({ name:'image', title:'Imagen social', type:'editorialImage' })] });
 const settings = defineType({ name:'settings', title:'Configuración general', type:'document', groups:[{name:'identity',title:'Identidad',default:true},{name:'contact',title:'Contacto y horarios'},{name:'future',title:'Módulos futuros'}], fields:[
+ defineField({ name:'translationProtectedTerms', title:'Términos protegidos al traducir', type:'array', of:[{type:'string'}], group:'identity', validation:rule=>rule.max(50) }),
  defineField({name:'logo',title:'Logotipo (opcional)',type:'editorialImage'}),defineField({name:'theme',title:'Identidad visual',type:'restaurantTheme'}),defineField({name:'modules',title:'Preferencias de módulos futuros',type:'modulePreferences'}),
  defineField({name:'editorial',title:'Textos de cabecera, pie y carta',type:'siteEditorial'}),defineField({name:'socialImage',title:'Imagen social predeterminada',type:'editorialImage'}),
  requiredText('name','Nombre'), requiredText('tagline','Firma de marca'), requiredBody('concept','Concepto gastronómico'),
@@ -82,4 +84,9 @@ const post = defineType({name:'post',title:'Entrada del blog',type:'document',fi
 const blogConfiguration = defineType({name:'blogConfiguration',title:'Configuración del blog',type:'document',readOnly:true,fields:[
  defineField({name:'enabled',title:'Activo',type:'boolean',readOnly:true})
 ]});
-export const schemaTypes = [image,seo,contentLink,richBody,...blockTypes,editorialHeading,pageComposition,siteEditorial,theme,modulePreferences,settings,page,category,dish,story,gallery,legal,post,blogConfiguration];
+const localizableDocuments = [settings,page,category,dish,story,gallery,legal,post];
+export const schemaTypes = [
+ image,seo,contentLink,richBody,...blockTypes,editorialHeading,pageComposition,siteEditorial,theme,modulePreferences,
+ ...localizableDocuments.map(document => ({...document,fields:[...document.fields,translationArray]})),
+ blogConfiguration,editorialTranslation,editorialTranslationField,restaurantLocalization,
+];
