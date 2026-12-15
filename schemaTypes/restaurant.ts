@@ -1,7 +1,19 @@
 import {defineType,defineField,defineArrayMember} from 'sanity';
-import {visualTokenSchemas,visualLabels,storedThemeSchema,presetNames,optionLabels} from './visual.ts';
+import {paletteFields,paletteKeys,visualTokenSchemas,visualLabels,storedThemeSchema,presetNames,optionLabels} from './visual.ts';
 export const theme=defineType({name:'restaurantTheme',title:'Identidad visual',type:'object',fields:[
  defineField({name:'preset',title:'Preset visual',type:'string',options:{list:presetNames.map(value=>({title:value[0].toUpperCase()+value.slice(1),value}))}}),
+ defineField({
+  name:'colors',
+  title:'Paleta semántica',
+  description:'CodeCanario gestiona las personalizaciones desde la administración de plataforma. Los valores ausentes se heredan.',
+  type:'object',
+  readOnly:true,
+  options:{collapsible:true,collapsed:true},
+  fields:paletteKeys.map(name=>defineField({
+   name,title:paletteFields[name][1],description:paletteFields[name][2],type:'string',
+   validation:Rule=>Rule.regex(/^#[0-9a-f]{6}$/i),
+  })),
+ }),
  ...Object.entries(visualTokenSchemas).map(([name,schema])=>{
   const base={name,title:visualLabels[name as keyof typeof visualLabels],description:'Opcional: vacío hereda el preset o la configuración compatible de la web.'};
   if(schema.type==='number')return defineField({...base,type:'number'});
