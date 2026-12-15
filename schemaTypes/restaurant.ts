@@ -1,7 +1,7 @@
 import {defineType,defineField,defineArrayMember} from 'sanity';
-import {paletteFields,paletteKeys,visualTokenSchemas,visualLabels,storedThemeSchema,presetNames,optionLabels} from './visual.ts';
+import {paletteFields,paletteKeys,visualTokenSchemas,visualLabels,storedThemeSchema,presetNames,presetCatalog,optionLabels} from './visual.ts';
 export const theme=defineType({name:'restaurantTheme',title:'Identidad visual',type:'object',fields:[
- defineField({name:'preset',title:'Preset visual',type:'string',options:{list:presetNames.map(value=>({title:value[0].toUpperCase()+value.slice(1),value}))}}),
+ defineField({name:'preset',title:'Preset visual',type:'string',options:{list:presetNames.map(value=>({title:presetCatalog[value].label,value}))}}),
  defineField({
   name:'colors',
   title:'Paleta semántica',
